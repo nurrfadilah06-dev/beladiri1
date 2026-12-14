@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SATRIA Martial Arts Club — klub bela diri dengan 6 cabang ilmu, 18 lokasi, program usia, jadwal latihan, dan pendaftaran online.">
+  <title>SATRIA Martial Arts Club — Tempa Tubuh, Tajamkan Jiwa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- ============ ICON DEFINITIONS ============ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2 4 13.5h6L9.5 22 20 10h-6.5L13.5 2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-fist" viewBox="0 0 24 24"><path d="M7 11V7a2 2 0 0 1 4 0v3m0-1V6a2 2 0 0 1 4 0v4m0-1a2 2 0 0 1 4 0v5a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7v-2a2 2 0 0 1 3-1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6m0-2a1.5 1.5 0 0 1 3 0v2m0-1a1.5 1.5 0 0 1 3 0v3m0-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L5 15a1.7 1.7 0 0 1 2.8-1.9L8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-judo" viewBox="0 0 24 24"><circle cx="8" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 21c0-4 2-7 5-7s4 2 5 5m2-11c1 3 3 5 6 5M10 9l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-glove" viewBox="0 0 24 24"><path d="M6 10a4 4 0 0 1 8 0v2a4 4 0 0 1 4 4v1a4 4 0 0 1-4 4H9a5 5 0 0 1-5-5v-4a2 2 0 0 1 2-2Zm8 1h2a3 3 0 0 1 3 3v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10V6a2 2 0 0 1 4 0v4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-dragon" viewBox="0 0 24 24"><path d="M3 17c4 1 7-1 8-5s4-6 8-5m-4 10c2 0 4-1 5-3M6 8c1-2 3-3 5-3M4 12l-1 3 3-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m9 14-2 8 5-3 5 3-2-8M12 6l.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1L9.9 8.2l2.1-.3L12 6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6m2-14a3 3 0 0 1 0 6m1 8c0-2-.6-3.6-1.7-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 3v4m10-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z" fill="currentColor"/></symbol>
+      <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9 7c-3 0-5 2-5 5h3v5H3v-5c0-4.4 2.6-7 6-7V7Zm11 0c-3 0-5 2-5 5h3v5h-4v-5c0-4.4 2.6-7 6-7V7Z" fill="currentColor"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-8 8 9 9 0 0 1-3-.5L4 21l1.5-4A8 8 0 1 1 20 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 11h6m-6 3h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#beranda" class="brand" aria-label="SATRIA Home">
+        <span class="brand-mark"><svg><use href="#i-bolt"></use></svg></span>
+        <span class="brand-text">SATRIA<em>MARTIAL ARTS CLUB</em></span>
+      </a>
+      <nav class="nav-menu" id="navMenu">
+        <a href="#beranda" class="nav-link active">Beranda</a>
+        <a href="#tentang" class="nav-link">Tentang</a>
+        <a href="#prestasi" class="nav-link">Prestasi</a>
+        <a href="#cabang" class="nav-link">Cabang</a>
+        <a href="#program" class="nav-link">Program</a>
+        <a href="#jadwal" class="nav-link">Jadwal</a>
+        <a href="#pendaftaran" class="btn btn-sm btn-primary nav-cta">Daftar Sekarang</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" aria-label="Buka menu"><svg><use href="#i-menu"></use></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="beranda">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-content">
+          <div class="eyebrow" id="heroEyebrow"><span class="eyebrow-line"></span> BERDIRI SEJAK 2009 · 6 ILMU · 18 LOKASI</div>
+          <h1 id="heroTitle">TEMPA TUBUH,<br><span>TAJAMKAN JIWA.</span></h1>
+          <p class="hero-desc" id="heroDesc">Lebih dari sekadar bela diri. Kami membangun disiplin, kepercayaan diri, dan mental juara — satu tendangan pada satu waktu.</p>
+          <div class="hero-actions">
+            <a href="#pendaftaran" class="btn btn-primary btn-lg">Daftar Sekarang <svg><use href="#i-arrow"></use></svg></a>
+            <a href="#cabang" class="btn btn-ghost btn-lg">Jelajahi Cabang</a>
+          </div>
+          <div class="hero-stats" id="heroStats">
+            <div class="stat"><strong>1.500<span>+</span></strong><small>Member Aktif</small></div>
+            <div class="stat"><strong>86</strong><small>Medali &amp; Trofi</small></div>
+            <div class="stat"><strong>6</strong><small>Cabang Ilmu</small></div>
+            <div class="stat"><strong>18</strong><small>Lokasi Latihan</small></div>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-emblem">
+            <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div>
+            <div class="emblem-core"><svg><use href="#i-bolt"></use></svg><span>SATRIA</span></div>
+            <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+          </div>
+          <div class="floating-chip chip-1"><svg><use href="#i-award"></use></svg> Juara Nasional 2024</div>
+          <div class="floating-chip chip-2"><svg><use href="#i-pin"></use></svg> 18 Lokasi Latihan</div>
+        </div>
+      </div>
+      <div class="hero-marquee"><div class="marquee-track">
+        <span>DISIPLIN</span><i>✦</i><span>KEHORMATAN</span><i>✦</i><span>KETAHANAN</span><i>✦</i><span>FOKUS</span><i>✦</i><span>KEBERANIAN</span><i>✦</i>
+        <span>DISIPLIN</span><i>✦</i><span>KEHORMATAN</span><i>✦</i><span>KETAHANAN</span><i>✦</i><span>FOKUS</span><i>✦</i><span>KEBERANIAN</span><i>✦</i>
+      </div></div>
+    </section>
+
+    <!-- ============ TENTANG ============ -->
+    <section class="section about" id="tentang">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="section-tag">01 / PROFIL CLUB</span><h2 class="section-title">KENALI <span>SATRIA</span></h2></div>
+          <p class="section-lead">Sejak 2009, SATRIA menjadi rumah bagi ribuan pecinta bela diri. Kami percaya setiap orang bisa menjadi versi terbaik dirinya lewat latihan yang tepat.</p>
+        </div>
+        <div class="about-grid">
+          <div class="about-card reveal">
+            <div class="about-badge"><svg><use href="#i-bolt"></use></svg></div>
+            <h3>Lebih dari Klub, Sebuah Keluarga</h3>
+            <p>Dari anak usia 5 tahun hingga dewasa, dari pemula yang baru pertama kali menginjak dojo hingga atlet yang siap bertanding di kejuaraan nasional — semua mendapat tempat di SATRIA.</p>
+            <p>Di bawah bimbingan 12 pelatih bersertifikat dan mantan atlet nasional, setiap anggota menjalani program latihan terstruktur, aman, dan menyenangkan.</p>
+            <div class="about-quote">"Kekuatan sejati bukan tentang mengalahkan orang lain, tapi mengalahkan diriku sendiri kemarin." <span>— Master Andi Wijaya, Pendiri</span></div>
+          </div>
+          <div class="about-side">
+            <div class="info-card reveal"><span class="info-icon"><svg><use href="#i-pin"></use></svg></span><div><h4>18 Lokasi Strategis</h4><p>Tersebar di Jakarta Selatan, akses transportasi umum</p></div></div>
+            <div class="info-card reveal"><span class="info-icon"><svg><use href="#i-clock"></use></svg></span><div><h4>Jadwal Fleksibel</h4><p>Pagi, siang, malam · 6 hari seminggu</p></div></div>
+            <div class="info-card reveal"><span class="info-icon"><svg><use href="#i-users"></use></svg></span><div><h4>Pelatih Berpengalaman</h4><p>12 instruktur bersertifikat nasional &amp; internasional</p></div></div>
+            <div class="info-card reveal"><span class="info-icon"><svg><use href="#i-award"></use></svg></span><div><h4>Prestasi Terbukti</h4><p>86 medali dari berbagai kejuaraan sejak 2009</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRESTASI CLUB ============ -->
+    <section class="section prestasi" id="prestasi">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="section-tag">02 / PRESTASI</span><h2 class="section-title">JEJAK <span>PRESTASI</span></h2></div>
+          <p class="section-lead">Hasil dari ribuan jam latihan, keringat, dan tekad. Ini pencapaian yang kami raih bersama.</p>
+        </div>
+        <div class="prestasi-grid" id="prestasiGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ CABANG ============ -->
+    <section class="section cabang" id="cabang">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="section-tag">03 / CABANG BELA DIRI</span><h2 class="section-title">PILIH <span>ILMU MU</span></h2></div>
+          <p class="section-lead">Enam cabang bela diri, satu standar kualitas. Saring berdasarkan kategori, lalu klik kartu untuk profil, prestasi, dan pendaftaran.</p>
+        </div>
+        <div class="filter-bar" id="filterBar"></div>
+        <div class="cabang-grid" id="cabangGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ PROGRAM ============ -->
+    <section class="section program" id="program">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="section-tag">04 / PROGRAM LATIHAN</span><h2 class="section-title">ADA <span>Untuk Semua</span></h2></div>
+          <p class="section-lead">Kelas dibagi berdasarkan usia dan tujuan, sehingga setiap anggota mendapat latihan yang sesuai dengan kebutuhannya.</p>
+        </div>
+        <div class="program-grid" id="programGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ PELATIH ============ -->
+    <section class="section pelatih" id="pelatih">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="section-tag">05 / TIM PELATIH</span><h2 class="section-title">GURU <span>&amp; PENDAMPING</span></h2></div>
+          <p class="section-lead">Mereka bukan hanya instruktur, tapi juga pembimbing yang mendampingi setiap langkah perjalanan bela dirimu.</p>
+        </div>
+        <div class="pelatih-grid" id="pelatihGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ JADWAL ============ -->
+    <section class="section jadwal" id="jadwal">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="section-tag">06 / JADWAL LATIHAN</span><h2 class="section-title">WAKTUNYA <span>LATIHAN</span></h2></div>
+          <p class="section-lead">Pilih hari dan cabang untuk melihat jadwal yang tersedia. Kelas percobaan gratis bisa dijadwalkan kapan saja.</p>
+        </div>
+        <div class="jadwal-filter">
+          <div class="day-tabs" id="dayTabs"></div>
+          <select id="jadwalCabang" aria-label="Filter cabang"><option value="">Semua cabang</option></select>
+          <select id="jadwalLokasi" aria-label="Filter lokasi"><option value="">Semua lokasi</option></select>
+        </div>
+        <div class="jadwal-list" id="jadwalList"></div>
+      </div>
+    </section>
+
+    <!-- ============ TESTIMONI ============ -->
+    <section class="section testimoni" id="testimoni">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="section-tag">07 / TESTIMONI</span><h2 class="section-title">KATA <span>MEREKA</span></h2></div>
+          <p class="section-lead">Cerita nyata dari anggota yang telah menjalani latihan bersama kami.</p>
+        </div>
+        <div class="testimoni-grid" id="testimoniGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ AGENDA & FAQ ============ -->
+    <section class="section info-extra" id="informasi">
+      <div class="container info-extra-grid">
+        <div>
+          <span class="section-tag">08 / AGENDA</span>
+          <h2 class="section-title">ACARA <span>&amp; EVENT</span></h2>
+          <div class="agenda-list" id="agendaGrid"></div>
+        </div>
+        <div>
+          <span class="section-tag">09 / PERTANYAAN UMUM</span>
+          <h2 class="section-title">YANG SERING <span>DITANYA</span></h2>
+          <div class="faq-list" id="faqList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PENDAFTARAN ============ -->
+    <section class="section daftar" id="pendaftaran">
+      <div class="container daftar-inner">
+        <div class="daftar-copy reveal">
+          <span class="section-tag">10 / PENDAFTARAN</span>
+          <h2 class="section-title">MULAI <span>PERJALANANMU</span></h2>
+          <p>Isi formulir berikut. Tim kami akan menghubungimu dalam 1×24 jam untuk konfirmasi jadwal kelas percobaan gratis.</p>
+          <h4 class="steps-title">Cara Pendaftaran</h4>
+          <ol class="steps-list">
+            <li><span>1</span><div><strong>Isi data diri</strong><small>Nama, kontak, dan usia calon anggota</small></div></li>
+            <li><span>2</span><div><strong>Pilih bela diri &amp; lokasi</strong><small>Alamat tiap cabang langsung ditampilkan</small></div></li>
+            <li><span>3</span><div><strong>Ikuti kelas percobaan</strong><small>Gratis, tanpa komitmen, bersama pelatih</small></div></li>
+            <li><span>4</span><div><strong>Lengkapi administrasi</strong><small>Setelah cocok, resmi menjadi anggota SATRIA</small></div></li>
+          </ol>
+          <div class="daftar-contact" id="daftarContact"><svg><use href="#i-pin"></use></svg> Jl. Melati No. 88, Jakarta Selatan</div>
+        </div>
+
+        <form class="daftar-form reveal" id="daftarForm" novalidate>
+          <div class="form-row">
+            <div class="form-group"><label for="nama">Nama Lengkap</label><input type="text" id="nama" name="nama" placeholder="Nama lengkap kamu" required></div>
+            <div class="form-group"><label for="email">Email</label><input type="email" id="email" name="email" placeholder="nama@email.com" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="telepon">No. WhatsApp</label><input type="tel" id="telepon" name="telepon" placeholder="08xxxxxxxxxx" required></div>
+            <div class="form-group"><label for="usia">Usia</label><input type="number" id="usia" name="usia" placeholder="Contoh: 17" min="4" max="80" required></div>
+          </div>
+
+          <div class="form-group">
+            <label for="programPilihan">Program yang Diminati</label>
+            <select id="programPilihan" name="programPilihan">
+              <option value="">-- Pilih program (opsional) --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Pilih Bela Diri <span class="label-hint">— klik salah satu, alamat langsung muncul</span></label>
+            <div class="cabang-picker" id="cabangPicker">
+              <div class="picker-grid" id="pickerGrid"></div>
+              <input type="hidden" id="cabangPilihan" name="cabangPilihan">
+              <p class="picker-error" id="pickerError" hidden>Silakan pilih salah satu bela diri.</p>
+            </div>
+          </div>
+
+          <div class="form-group lokasi-group" id="lokasiGroup" hidden>
+            <label>Pilih Lokasi <span class="label-hint" id="lokasiHint">— alamat cabang terpilih</span></label>
+            <div class="lokasi-list" id="lokasiList"></div>
+            <input type="hidden" id="lokasiPilihan" name="lokasiPilihan">
+            <p class="picker-error" id="lokasiError" hidden>Silakan pilih salah satu alamat lokasi.</p>
+          </div>
+
+          <div class="form-group" id="ringkasanGroup" hidden>
+            <label>Ringkasan Pendaftaran</label>
+            <div class="ringkasan" id="ringkasan"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="catatan">Catatan (opsional)</label>
+            <textarea id="catatan" name="catatan" rows="3" placeholder="Pengalaman bela diri, kendala kesehatan, dll."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Kirim Pendaftaran <svg><use href="#i-arrow"></use></svg></button>
+          <p class="form-note">Dengan mengirim, kamu menyetujui untuk dihubungi tim SATRIA. Data kamu tidak kami bagikan ke pihak ketiga.</p>
+          <div class="form-success" id="formSuccess" hidden>
+            <svg><use href="#i-check"></use></svg>
+            <div><strong>Pendaftaran berhasil dikirim!</strong><span id="successDetail">Tim kami akan menghubungimu segera.</span></div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="#beranda" class="brand"><span class="brand-mark"><svg><use href="#i-bolt"></use></svg></span><span class="brand-text">SATRIA<em>MARTIAL ARTS CLUB</em></span></a>
+        <p id="footerTagline">Tempa tubuh, tajamkan jiwa. Membentuk disiplin dan mental juara sejak 2009.</p>
+      </div>
+      <div class="footer-col"><h5>Navigasi</h5><a href="#beranda">Beranda</a><a href="#tentang">Tentang</a><a href="#prestasi">Prestasi</a><a href="#cabang">Cabang</a><a href="#program">Program</a><a href="#jadwal">Jadwal</a></div>
+      <div class="footer-col" id="footerCabangCol"><h5>Cabang</h5><a href="#cabang" data-cabang-link="taekwondo">Taekwondo</a><a href="#cabang" data-cabang-link="muaythai">Muay Thai</a><a href="#cabang" data-cabang-link="karate">Karate</a><a href="#cabang" data-cabang-link="judo">Judo</a><a href="#cabang" data-cabang-link="tinju">Tinju</a><a href="#cabang" data-cabang-link="wushu">Wushu</a></div>
+      <div class="footer-col" id="footerContact"><h5>Hubungi Kami</h5><p>Jl. Melati No. 88<br>Jakarta Selatan</p><p>WhatsApp: 0812-3456-7890<br>Email: info@satriaclub.id</p></div>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 SATRIA Martial Arts Club. Seluruh hak dilindungi.</span><span>Dibuat dengan semangat juara ✦ · <button type="button" class="admin-link" id="adminOpen">Admin</button></span></div>
+  </footer>
+
+  <!-- ============ FLOATING BUTTONS ============ -->
+  <a class="wa-float" id="waFloat" href="https://wa.me/6281234567890?text=Halo%20SATRIA%2C%20saya%20ingin%20tahu%20tentang%20pendaftaran" target="_blank" rel="noopener" aria-label="Hubungi via WhatsApp"><svg><use href="#i-chat"></use></svg><span>WhatsApp</span></a>
+  <button class="to-top" id="toTop" aria-label="Kembali ke atas"><svg><use href="#i-up"></use></svg></button>
+
+  <!-- ============ MODAL ============ -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-overlay" data-close></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" data-close aria-label="Tutup"><svg><use href="#i-close"></use></svg></button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
