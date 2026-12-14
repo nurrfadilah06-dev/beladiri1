@@ -188,3 +188,18 @@ body.adm-open{overflow:hidden}
 @media (max-width:560px){
   .adm-stats{grid-template-columns:1fr 1fr}
 }
+
+/* ---------- Pendaftar ---------- */
+.adm-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.adm-chip{padding:7px 12px;border-radius:20px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--grey-400);font-size:.75rem;font-weight:700;cursor:pointer}
+.adm-chip b{color:var(--grey-500);font-weight:800;margin-left:3px}
+.adm-chip:hover{color:var(--white);border-color:var(--grey-500)}
+.adm-chip.active{border-color:var(--border-red);background:rgba(225,29,46,.12);color:var(--white)}
+.adm-chip.active b{color:var(--red-bright)}
+.adm-badge.reg-baru{color:var(--red-bright);border-color:var(--border-red);background:rgba(225,29,46,.12)}
+.adm-badge.reg-diproses{color:#f0b429;border-color:rgba(240,180,41,.4);background:rgba(240,180,41,.1)}
+.adm-badge.reg-selesai{color:#3fb950;border-color:rgba(63,185,80,.4);background:rgba(63,185,80,.1)}
+.adm-reg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.adm-reg-item{padding:13px 15px;border:1px solid var(--border);border-radius:10px;background:var(--grey-900)}
+.adm-reg-item small{display:block;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-500)}
+.adm-reg-item strong{display:block;margin-top:3px;color:var(--white);font-size:.86rem;word-break:break-word}

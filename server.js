@@ -84,6 +84,10 @@ function publicAdmin(admin) {
 
 function migrateDb(database) {
   let changed = false;
+  if (!Array.isArray(database.registrations)) {
+    database.registrations = [];
+    changed = true;
+  }
   if (!Array.isArray(database.admins)) {
     database.admins = [];
     changed = true;
@@ -280,6 +284,35 @@ function normalizeContent(input) {
   return out;
 }
 
+/* ---------------- Pendaftaran ---------------- */
+const REG_STATUSES = ["baru", "diproses", "selesai"];
+const regAttempts = new Map();
+
+function normalizeRegistration(input) {
+  if (!input || typeof input !== "object") return null;
+  const text = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
+  const nama = text(input.nama, 120);
+  const email = text(input.email, 160);
+  const telepon = text(input.telepon, 40);
+  const usia = Number(input.usia);
+  const cabangId = text(input.cabangId, 80);
+  const lokasi = text(input.lokasi, 200);
+  if (!nama || !telepon || !cabangId || !lokasi) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  if (!Number.isFinite(usia) || usia < 4 || usia > 100) return null;
+  return {
+    nama,
+    email,
+    telepon,
+    usia,
+    cabangId,
+    cabangNama: text(input.cabangNama, 120),
+    program: text(input.program, 80),
+    lokasi,
+    catatan: text(input.catatan, 1000),
+  };
+}
+
 /* ---------------- API ---------------- */
 async function handleApi(req, res, url) {
   const route = `${req.method} ${url.pathname}`;
@@ -348,6 +381,61 @@ async function handleApi(req, res, url) {
     db.content = readSeed();
     writeDb();
     return sendJson(res, 200, { ok: true });
+  }
+
+  /* ---------- Pendaftaran anggota ---------- */
+  if (route === "POST /api/registrations") {
+    if (!sameOrigin(req)) return sendJson(res, 403, { error: "Origin tidak diizinkan." });
+    const ip = clientIp(req);
+    const attempt = regAttempts.get(ip);
+    if (attempt && Date.now() < attempt.reset && attempt.count >= 20) {
+      return sendJson(res, 429, { error: "Terlalu banyak pendaftaran. Coba lagi nanti." });
+    }
+    const body = await readJson(req);
+    const reg = normalizeRegistration(body);
+    if (!reg) return sendJson(res, 400, { error: "Data pendaftaran tidak lengkap atau tidak valid." });
+    const entry = {
+      id: crypto.randomBytes(8).toString("hex"),
+      ...reg,
+      status: "baru",
+      catatanAdmin: "",
+      createdAt: new Date().toISOString(),
+    };
+    db.registrations.unshift(entry);
+    writeDb();
+    const current = regAttempts.get(ip) || { count: 0, reset: Date.now() + 10 * 60 * 1000 };
+    current.count += 1;
+    regAttempts.set(ip, current);
+    return sendJson(res, 201, { ok: true, id: entry.id });
+  }
+
+  if (route === "GET /api/registrations") {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    return sendJson(res, 200, db.registrations);
+  }
+
+  const regMatch = url.pathname.match(/^\/api\/registrations\/([a-f0-9]{16})$/);
+  if (regMatch && (req.method === "PATCH" || req.method === "DELETE")) {
+    if (!sameOrigin(req)) return sendJson(res, 403, { error: "Origin tidak diizinkan." });
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const reg = db.registrations.find((r) => r.id === regMatch[1]);
+    if (!reg) return sendJson(res, 404, { error: "Pendaftar tidak ditemukan." });
+    if (req.method === "DELETE") {
+      db.registrations = db.registrations.filter((r) => r.id !== reg.id);
+      writeDb();
+      return sendJson(res, 200, { ok: true });
+    }
+    const body = await readJson(req);
+    if (!body) return sendJson(res, 400, { error: "Data tidak valid." });
+    if (body.status !== undefined) {
+      if (!REG_STATUSES.includes(body.status)) return sendJson(res, 400, { error: "Status tidak valid." });
+      reg.status = body.status;
+    }
+    if (body.catatanAdmin !== undefined) reg.catatanAdmin = String(body.catatanAdmin).slice(0, 1000);
+    writeDb();
+    return sendJson(res, 200, reg);
   }
 
   if (route === "POST /api/account") {

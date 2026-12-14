@@ -508,6 +508,7 @@
     { id: "agenda", label: "Agenda & Event", icon: "i-calendar", group: "Konten", render: () => renderCollection("agenda") },
     { id: "faq", label: "FAQ", icon: "i-chat", group: "Konten", render: () => renderCollection("faq") },
     { id: "prestasi", label: "Prestasi Klub", icon: "i-award", group: "Konten", render: () => renderCollection("prestasi") },
+    { id: "pendaftar", label: "Pendaftar", icon: "i-users", group: "Operasional", render: renderPendaftarSection },
     { id: "akun", label: "Akun Saya", icon: "i-check", group: "Sistem", render: renderAkunSection },
     { id: "admins", label: "Admin & Akses", icon: "i-users", group: "Sistem", render: renderAdminsSection, superadminOnly: true },
     { id: "data", label: "Data & Backup", icon: "i-arrow", group: "Sistem", render: renderDataSection },
@@ -593,11 +594,139 @@
       <div class="adm-quick">
         <button type="button" class="btn btn-primary btn-sm" data-goto="profil">Edit Profil Website</button>
         <button type="button" class="btn btn-ghost btn-sm" data-goto="cabang">Kelola Cabang</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-goto="pendaftar">Lihat Pendaftar</button>
         <button type="button" class="btn btn-ghost btn-sm" data-goto="data">Backup Data</button>
       </div>`;
     $("admBody").querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => goToSection(b.dataset.goto)));
     const preview = $("admDashPreview");
     if (preview) preview.addEventListener("click", closeAdmin);
+  }
+
+  /* ---------------- Pendaftar ---------------- */
+  const REG_STATUS = [
+    { value: "baru", label: "Baru" },
+    { value: "diproses", label: "Diproses" },
+    { value: "selesai", label: "Selesai" },
+  ];
+  let regFilter = "semua";
+  const regStatusLabel = (s) => (REG_STATUS.find((x) => x.value === s) || {}).label || s || "Baru";
+  const formatDate = (iso) => {
+    if (!iso) return "-";
+    try { return new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }); }
+    catch (e) { return iso; }
+  };
+
+  function renderPendaftarSection() {
+    $("admBody").innerHTML = `<div class="adm-loading">Memuat pendaftar…</div>`;
+    api("/registrations")
+      .then((list) => renderPendaftarList(list))
+      .catch((err) => { $("admBody").innerHTML = `<div class="adm-empty">${esc(err.message)}</div>`; });
+  }
+
+  function renderPendaftarList(list) {
+    const filtered = regFilter === "semua" ? list : list.filter((r) => r.status === regFilter);
+    const counts = { semua: list.length };
+    REG_STATUS.forEach((s) => { counts[s.value] = list.filter((r) => r.status === s.value).length; });
+    $("admBody").innerHTML = `
+      <div class="adm-toolbar">
+        <div><h2>Pendaftar <span class="adm-count">${list.length}</span></h2><p>Pendaftaran dari form website. Ubah status setelah dihubungi.</p></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="admExportCsv">Unduh CSV</button>
+      </div>
+      <div class="adm-chips">
+        ${[["semua", "Semua"], ...REG_STATUS.map((s) => [s.value, s.label])].map(([value, label]) => `
+          <button type="button" class="adm-chip ${regFilter === value ? "active" : ""}" data-reg-filter="${value}">${label} <b>${counts[value] || 0}</b></button>`).join("")}
+      </div>
+      <div class="adm-list">
+        ${filtered.length ? filtered.map((r) => `
+          <div class="adm-row">
+            <div class="adm-row-idx">${esc((r.nama || "?").slice(0, 2).toUpperCase())}</div>
+            <div class="adm-row-main">
+              <strong>${esc(r.nama)} <span class="adm-badge reg-${esc(r.status)}">${esc(regStatusLabel(r.status))}</span></strong>
+              <small>${esc(r.cabangNama || r.cabangId)} · ${esc(r.lokasi)} · ${formatDate(r.createdAt)}</small>
+            </div>
+            <div class="adm-row-actions">
+              <button type="button" class="adm-mini" data-reg-view="${r.id}">Detail</button>
+              <button type="button" class="adm-mini danger" data-reg-del="${r.id}">Hapus</button>
+            </div>
+          </div>`).join("") : `<div class="adm-empty">Belum ada pendaftar${regFilter !== "semua" ? " dengan status ini" : ""}.</div>`}
+      </div>`;
+
+    $("admBody").querySelectorAll("[data-reg-filter]").forEach((b) =>
+      b.addEventListener("click", () => { regFilter = b.dataset.regFilter; renderPendaftarList(list); }));
+    $("admBody").querySelectorAll("[data-reg-view]").forEach((b) =>
+      b.addEventListener("click", () => renderPendaftarDetail(list.find((r) => r.id === b.dataset.regView))));
+    $("admBody").querySelectorAll("[data-reg-del]").forEach((b) =>
+      b.addEventListener("click", () => deleteRegistration(b.dataset.regDel)));
+    $("admExportCsv").addEventListener("click", () => exportRegistrationsCsv(list));
+  }
+
+  function renderPendaftarDetail(reg) {
+    if (!reg) return renderPendaftarSection();
+    const info = [
+      ["Email", reg.email],
+      ["WhatsApp", reg.telepon],
+      ["Usia", `${reg.usia} tahun`],
+      ["Program", reg.program || "-"],
+      ["Cabang", reg.cabangNama || reg.cabangId],
+      ["Lokasi", reg.lokasi],
+      ["Waktu Daftar", formatDate(reg.createdAt)],
+    ];
+    $("admBody").innerHTML = `
+      <div class="adm-toolbar">
+        <div>
+          <button type="button" class="adm-back" id="admBackReg">← Kembali ke daftar</button>
+          <h2>${esc(reg.nama)}</h2>
+          <p>${formatDate(reg.createdAt)}</p>
+        </div>
+        <div class="adm-form-actions"><button type="button" class="btn btn-primary btn-sm" id="admSaveReg">Simpan</button></div>
+      </div>
+      <div class="adm-reg-grid">
+        ${info.map(([label, value]) => `<div class="adm-reg-item"><small>${esc(label)}</small><strong>${esc(value || "-")}</strong></div>`).join("")}
+      </div>
+      ${reg.catatan ? `<div class="adm-note" style="margin-top:18px"><strong>Catatan pendaftar:</strong> ${esc(reg.catatan)}</div>` : ""}
+      <form class="adm-form" id="admRegForm" style="margin-top:18px">
+        ${renderField({ key: "status", label: "Status", type: "select", options: REG_STATUS }, reg)}
+        ${renderField({ key: "catatanAdmin", label: "Catatan Admin", type: "textarea", wide: true, hint: "Contoh: sudah dihubungi via WhatsApp." }, reg)}
+      </form>`;
+
+    $("admBackReg").addEventListener("click", renderPendaftarSection);
+    $("admSaveReg").addEventListener("click", async () => {
+      const f = $("admRegForm");
+      try {
+        await api(`/registrations/${reg.id}`, {
+          method: "PATCH",
+          body: { status: f.elements.status.value, catatanAdmin: f.elements.catatanAdmin.value.trim() },
+        });
+        toast("Data pendaftar disimpan.");
+        renderPendaftarSection();
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+  }
+
+  async function deleteRegistration(id) {
+    if (!window.confirm("Hapus data pendaftar ini?")) return;
+    try {
+      await api(`/registrations/${id}`, { method: "DELETE" });
+      toast("Pendaftar dihapus.");
+      renderPendaftarSection();
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  function exportRegistrationsCsv(list) {
+    const cols = ["createdAt", "nama", "email", "telepon", "usia", "program", "cabangNama", "lokasi", "status", "catatan", "catatanAdmin"];
+    const rows = [cols.join(",")].concat(list.map((r) => cols.map((c) => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(",")));
+    const blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "pendaftar-satria.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
   }
 
   /* ---------------- Admin & akses ---------------- */

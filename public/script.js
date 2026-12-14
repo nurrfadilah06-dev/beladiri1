@@ -503,9 +503,10 @@ document.addEventListener("keydown", e => { if(e.key==="Escape"&&!modal.hidden) 
 document.querySelectorAll("[data-cabang-link]").forEach(link => link.addEventListener("click", e => { e.preventDefault(); openModal(link.dataset.cabangLink); }));
 
 /* ---------- Submit form ---------- */
-const form = $("daftarForm"), successBox = $("formSuccess");
-form.addEventListener("submit", e => {
+const form = $("daftarForm"), successBox = $("formSuccess"), errorBox = $("formError");
+form.addEventListener("submit", async e => {
   e.preventDefault();
+  errorBox.hidden = true;
   let valid = true;
   ["nama","email","telepon","usia"].forEach(id => {
     const el = $(id), ok = el.value.trim()!=="";
@@ -518,12 +519,46 @@ form.addEventListener("submit", e => {
   if(!valid) return;
 
   const c = cabangList.find(x=>x.id===pickedInput.value);
-  const nama = $("nama").value, lokasi = lokasiInput.value;
-  $("successDetail").textContent = `Terima kasih, ${nama}! Kami akan menghubungimu untuk kelas percobaan gratis cabang ${c.nama} di ${lokasi}.`;
-  successBox.hidden = false;
-  form.reset();
-  setPilihan("",false);
-  successBox.scrollIntoView({behavior:"smooth",block:"center"});
+  const nama = $("nama").value.trim(), lokasi = lokasiInput.value;
+  const payload = {
+    nama,
+    email: email.value.trim(),
+    telepon: $("telepon").value.trim(),
+    usia: Number($("usia").value),
+    program: $("programPilihan").value,
+    cabangId: pickedInput.value,
+    cabangNama: c ? c.nama : "",
+    lokasi,
+    catatan: $("catatan").value.trim()
+  };
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const originalLabel = submitBtn.innerHTML;
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Mengirim…";
+  try {
+    const res = await fetch("/api/registrations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok){
+      let message = "Pendaftaran gagal dikirim. Coba lagi.";
+      try { const data = await res.json(); if(data.error) message = data.error; } catch(_) {}
+      throw new Error(message);
+    }
+    $("successDetail").textContent = `Terima kasih, ${nama}! Kami akan menghubungimu untuk kelas percobaan gratis cabang ${c ? c.nama : ""} di ${lokasi}.`;
+    successBox.hidden = false;
+    form.reset();
+    setPilihan("",false);
+    successBox.scrollIntoView({behavior:"smooth",block:"center"});
+  } catch(err) {
+    errorBox.textContent = err.message;
+    errorBox.hidden = false;
+    errorBox.scrollIntoView({behavior:"smooth",block:"center"});
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalLabel;
+  }
 });
 form.querySelectorAll("input, select").forEach(el => {
   el.addEventListener("input", () => el.classList.remove("error"));

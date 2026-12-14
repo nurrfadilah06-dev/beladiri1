@@ -34,6 +34,7 @@ Cara masuk panel: link **Admin** di footer, URL `http://localhost:8080/#admin`, 
 - **Profil Website** — nama brand, teks hero, statistik, tagline, alamat, WhatsApp, email, logo klub
 - **Cabang Bela Diri** — CRUD cabang + lokasi latihan, foto, harga, pelatih, prestasi, syarat
 - **Program, Pelatih, Jadwal, Testimoni, Agenda, FAQ, Prestasi** — CRUD lengkap (pelatih & testimoni bisa diberi foto)
+- **Pendaftar** — data dari form pendaftaran website tersimpan di server; ubah status (baru/diproses/selesai), beri catatan, export CSV
 - **Admin & Akses** — kelola akun admin dan perannya (khusus superadmin)
 - **Akun Saya** — ganti username/password sendiri (wajib konfirmasi password lama)
 - **Data & Backup** — export/import JSON dan reset ke data awal (khusus superadmin)
@@ -48,6 +49,10 @@ Semua perubahan disimpan di server (`data/db.json`) dan langsung tampil di websi
 | **Editor** | Edit konten website, upload gambar, ubah akun sendiri |
 
 Gambar yang diunggah disimpan di `data/uploads/` dan otomatis tampil di website (logo, foto cabang, foto pelatih, foto testimoni).
+
+## Pendaftaran anggota
+
+Form pendaftaran di halaman utama mengirim data ke server (nama, kontak, usia, program, cabang, lokasi, catatan). Admin bisa melihatnya di menu **Pendaftar**, mengubah status (**baru → diproses → selesai**), menambah catatan internal, menghapus, atau mengunduh CSV. Data pendaftar disimpan di `data/db.json` (bagian `registrations`).
 
 ## Konfigurasi (environment variable)
 

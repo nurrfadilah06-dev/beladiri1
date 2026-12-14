@@ -232,6 +232,60 @@ async function test(name, fn) {
       assert.equal(res.status, 400);
     });
 
+    let registrationId = "";
+
+    await test("pendaftaran publik tersimpan", async () => {
+      const res = await fetch(`${BASE}/api/registrations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nama: "Pendaftar Uji", email: "uji@example.com", telepon: "08123456789", usia: 20, cabangId: "taekwondo", cabangNama: "Taekwondo", lokasi: "TK Pusat Kebayoran" }),
+      });
+      assert.equal(res.status, 201);
+      registrationId = (await res.json()).id;
+    });
+
+    await test("pendaftaran tidak valid ditolak", async () => {
+      const res = await fetch(`${BASE}/api/registrations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nama: "X", email: "bukan-email", telepon: "", usia: 3 }),
+      });
+      assert.equal(res.status, 400);
+    });
+
+    await test("daftar pendaftar butuh login", async () => {
+      const res = await fetch(`${BASE}/api/registrations`);
+      assert.equal(res.status, 401);
+    });
+
+    await test("admin melihat pendaftar", async () => {
+      const res = await fetch(`${BASE}/api/registrations`, { headers: { cookie } });
+      assert.equal(res.status, 200);
+      const list = await res.json();
+      assert.equal(list.length, 1);
+      assert.equal(list[0].nama, "Pendaftar Uji");
+      assert.equal(list[0].status, "baru");
+    });
+
+    await test("admin mengubah status pendaftar", async () => {
+      const res = await fetch(`${BASE}/api/registrations/${registrationId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", cookie },
+        body: JSON.stringify({ status: "selesai", catatanAdmin: "Sudah dihubungi" }),
+      });
+      assert.equal(res.status, 200);
+      const data = await res.json();
+      assert.equal(data.status, "selesai");
+      assert.equal(data.catatanAdmin, "Sudah dihubungi");
+    });
+
+    await test("admin menghapus pendaftar", async () => {
+      const res = await fetch(`${BASE}/api/registrations/${registrationId}`, { method: "DELETE", headers: { cookie } });
+      assert.equal(res.status, 200);
+      const list = await (await fetch(`${BASE}/api/registrations`, { headers: { cookie } })).json();
+      assert.equal(list.length, 0);
+    });
+
     await test("superadmin terakhir tidak bisa diturunkan", async () => {
       const me = await (await fetch(`${BASE}/api/me`, { headers: { cookie } })).json();
       const res = await fetch(`${BASE}/api/admins/${me.id}`, {
