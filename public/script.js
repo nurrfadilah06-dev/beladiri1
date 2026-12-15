@@ -494,7 +494,9 @@ function openModal(id){
   modal.querySelector(".modal-close").focus();
   modal.querySelector("[data-daftar]").addEventListener("click", () => {
     closeModal(); setPilihan(c.id,false);
-    $("pendaftaran").scrollIntoView({behavior:"smooth"});
+    if(location.hash === "#/daftar") showPage("daftar", false);
+    else location.hash = "#/daftar";
+    setTimeout(() => $("pendaftaran").scrollIntoView({behavior:"smooth"}), 150);
   });
 }
 function closeModal(){ modal.hidden=true; document.body.classList.remove("modal-open"); }
@@ -578,12 +580,32 @@ menuToggle.addEventListener("click", () => navMenu.classList.toggle("open"));
 navMenu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => navMenu.classList.remove("open")));
 toTop.addEventListener("click", () => window.scrollTo({top:0,behavior:"smooth"}));
 
-const sections = [...document.querySelectorAll("main section[id]")];
-const navLinks = [...document.querySelectorAll(".nav-link")];
-const navObserver = new IntersectionObserver(entries => entries.forEach(en => {
-  if(en.isIntersecting) navLinks.forEach(l => l.classList.toggle("active", l.getAttribute("href")==="#"+en.target.id));
-}),{rootMargin:"-45% 0px -50% 0px"});
-sections.forEach(s => navObserver.observe(s));
+const sections = [...document.querySelectorAll("main section[data-page]")];
+const pageNames = new Set(sections.map(s => s.dataset.page));
+const pageLinks = [...document.querySelectorAll("[data-page-link]")];
+
+function currentPageName(){
+  const match = location.hash.match(/^#\/([a-z-]+)/);
+  return match && pageNames.has(match[1]) ? match[1] : "beranda";
+}
+function showPage(name, scrollTop = true){
+  if(!pageNames.has(name)) name = "beranda";
+  sections.forEach(sec => { sec.hidden = sec.dataset.page !== name; });
+  pageLinks.forEach(link => link.classList.toggle("active", link.dataset.pageLink === name));
+  if(scrollTop) window.scrollTo(0,0);
+}
+function routePage(){
+  if(location.hash && !location.hash.startsWith("#/")) return; // biarkan anchor lain (#admin, dsb.)
+  showPage(currentPageName());
+}
+pageLinks.forEach(link => link.addEventListener("click", e => {
+  e.preventDefault();
+  const page = link.dataset.pageLink;
+  if(location.hash === "#/" + page) routePage();
+  else location.hash = "#/" + page;
+  navMenu.classList.remove("open");
+}));
+window.addEventListener("hashchange", routePage);
 
 const revealObserver = new IntersectionObserver(entries => entries.forEach(en => {
   if(en.isIntersecting){ en.target.classList.add("visible"); revealObserver.unobserve(en.target); }
@@ -601,3 +623,4 @@ renderPicker(); renderLokasi(); renderRingkasan();
 $("jadwalCabang").addEventListener("change", renderJadwal);
 $("jadwalLokasi").addEventListener("change", renderJadwal);
 observeReveals();
+routePage();

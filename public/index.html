@@ -42,18 +42,18 @@
   <!-- ============ NAVBAR ============ -->
   <header class="navbar" id="navbar">
     <div class="container nav-inner">
-      <a href="#beranda" class="brand" aria-label="SATRIA Home">
+      <a href="#/beranda" class="brand" aria-label="SATRIA Home">
         <span class="brand-mark"><svg><use href="#i-bolt"></use></svg></span>
         <span class="brand-text">SATRIA<em>MARTIAL ARTS CLUB</em></span>
       </a>
       <nav class="nav-menu" id="navMenu">
-        <a href="#beranda" class="nav-link active">Beranda</a>
-        <a href="#tentang" class="nav-link">Tentang</a>
-        <a href="#prestasi" class="nav-link">Prestasi</a>
-        <a href="#cabang" class="nav-link">Cabang</a>
-        <a href="#program" class="nav-link">Program</a>
-        <a href="#jadwal" class="nav-link">Jadwal</a>
-        <a href="#pendaftaran" class="btn btn-sm btn-primary nav-cta">Daftar Sekarang</a>
+        <a href="#/beranda" class="nav-link active" data-page-link="beranda">Beranda</a>
+        <a href="#/tentang" class="nav-link" data-page-link="tentang">Tentang</a>
+        <a href="#/prestasi" class="nav-link" data-page-link="prestasi">Prestasi</a>
+        <a href="#/cabang" class="nav-link" data-page-link="cabang">Cabang</a>
+        <a href="#/program" class="nav-link" data-page-link="program">Program</a>
+        <a href="#/jadwal" class="nav-link" data-page-link="jadwal">Jadwal</a>
+        <a href="#/daftar" class="btn btn-sm btn-primary nav-cta" data-page-link="daftar">Daftar Sekarang</a>
       </nav>
       <button class="menu-toggle" id="menuToggle" aria-label="Buka menu"><svg><use href="#i-menu"></use></svg></button>
     </div>
@@ -61,7 +61,7 @@
 
   <main>
     <!-- ============ HERO ============ -->
-    <section class="hero" id="beranda">
+    <section class="hero" id="beranda" data-page="beranda">
       <div class="hero-grid" aria-hidden="true"></div>
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="container hero-inner">
@@ -70,8 +70,8 @@
           <h1 id="heroTitle">TEMPA TUBUH,<br><span>TAJAMKAN JIWA.</span></h1>
           <p class="hero-desc" id="heroDesc">Lebih dari sekadar bela diri. Kami membangun disiplin, kepercayaan diri, dan mental juara — satu tendangan pada satu waktu.</p>
           <div class="hero-actions">
-            <a href="#pendaftaran" class="btn btn-primary btn-lg">Daftar Sekarang <svg><use href="#i-arrow"></use></svg></a>
-            <a href="#cabang" class="btn btn-ghost btn-lg">Jelajahi Cabang</a>
+            <a href="#/daftar" class="btn btn-primary btn-lg" data-page-link="daftar">Daftar Sekarang <svg><use href="#i-arrow"></use></svg></a>
+            <a href="#/cabang" class="btn btn-ghost btn-lg" data-page-link="cabang">Jelajahi Cabang</a>
           </div>
           <div class="hero-stats" id="heroStats">
             <div class="stat"><strong>1.500<span>+</span></strong><small>Member Aktif</small></div>
@@ -97,7 +97,7 @@
     </section>
 
     <!-- ============ TENTANG ============ -->
-    <section class="section about" id="tentang">
+    <section class="section about" id="tentang" data-page="tentang">
       <div class="container">
         <div class="section-head">
           <div><span class="section-tag">01 / PROFIL CLUB</span><h2 class="section-title">KENALI <span>SATRIA</span></h2></div>
@@ -122,7 +122,7 @@
     </section>
 
     <!-- ============ PRESTASI CLUB ============ -->
-    <section class="section prestasi" id="prestasi">
+    <section class="section prestasi" id="prestasi" data-page="prestasi">
       <div class="container">
         <div class="section-head">
           <div><span class="section-tag">02 / PRESTASI</span><h2 class="section-title">JEJAK <span>PRESTASI</span></h2></div>
@@ -133,7 +133,7 @@
     </section>
 
     <!-- ============ CABANG ============ -->
-    <section class="section cabang" id="cabang">
+    <section class="section cabang" id="cabang" data-page="cabang">
       <div class="container">
         <div class="section-head">
           <div><span class="section-tag">03 / CABANG BELA DIRI</span><h2 class="section-title">PILIH <span>ILMU MU</span></h2></div>
@@ -145,7 +145,7 @@
     </section>
 
     <!-- ============ PROGRAM ============ -->
-    <section class="section program" id="program">
+    <section class="section program" id="program" data-page="program">
       <div class="container">
         <div class="section-head">
           <div><span class="section-tag">04 / PROGRAM LATIHAN</span><h2 class="section-title">ADA <span>Untuk Semua</span></h2></div>
@@ -156,7 +156,7 @@
     </section>
 
     <!-- ============ PELATIH ============ -->
-    <section class="section pelatih" id="pelatih">
+    <section class="section pelatih" id="pelatih" data-page="tentang">
       <div class="container">
         <div class="section-head">
           <div><span class="section-tag">05 / TIM PELATIH</span><h2 class="section-title">GURU <span>&amp; PENDAMPING</span></h2></div>
@@ -167,7 +167,7 @@
     </section>
 
     <!-- ============ JADWAL ============ -->
-    <section class="section jadwal" id="jadwal">
+    <section class="section jadwal" id="jadwal" data-page="jadwal">
       <div class="container">
         <div class="section-head">
           <div><span class="section-tag">06 / JADWAL LATIHAN</span><h2 class="section-title">WAKTUNYA <span>LATIHAN</span></h2></div>
@@ -183,7 +183,7 @@
     </section>
 
     <!-- ============ TESTIMONI ============ -->
-    <section class="section testimoni" id="testimoni">
+    <section class="section testimoni" id="testimoni" data-page="tentang">
       <div class="container">
         <div class="section-head">
           <div><span class="section-tag">07 / TESTIMONI</span><h2 class="section-title">KATA <span>MEREKA</span></h2></div>
@@ -194,7 +194,7 @@
     </section>
 
     <!-- ============ AGENDA & FAQ ============ -->
-    <section class="section info-extra" id="informasi">
+    <section class="section info-extra" id="informasi" data-page="jadwal">
       <div class="container info-extra-grid">
         <div>
           <span class="section-tag">08 / AGENDA</span>
@@ -210,7 +210,7 @@
     </section>
 
     <!-- ============ PENDAFTARAN ============ -->
-    <section class="section daftar" id="pendaftaran">
+    <section class="section daftar" id="pendaftaran" data-page="daftar">
       <div class="container daftar-inner">
         <div class="daftar-copy reveal">
           <span class="section-tag">10 / PENDAFTARAN</span>
@@ -284,10 +284,10 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <a href="#beranda" class="brand"><span class="brand-mark"><svg><use href="#i-bolt"></use></svg></span><span class="brand-text">SATRIA<em>MARTIAL ARTS CLUB</em></span></a>
+        <a href="#/beranda" class="brand"><span class="brand-mark"><svg><use href="#i-bolt"></use></svg></span><span class="brand-text">SATRIA<em>MARTIAL ARTS CLUB</em></span></a>
         <p id="footerTagline">Tempa tubuh, tajamkan jiwa. Membentuk disiplin dan mental juara sejak 2009.</p>
       </div>
-      <div class="footer-col"><h5>Navigasi</h5><a href="#beranda">Beranda</a><a href="#tentang">Tentang</a><a href="#prestasi">Prestasi</a><a href="#cabang">Cabang</a><a href="#program">Program</a><a href="#jadwal">Jadwal</a></div>
+      <div class="footer-col"><h5>Navigasi</h5><a href="#/beranda" data-page-link="beranda">Beranda</a><a href="#/tentang" data-page-link="tentang">Tentang</a><a href="#/prestasi" data-page-link="prestasi">Prestasi</a><a href="#/cabang" data-page-link="cabang">Cabang</a><a href="#/program" data-page-link="program">Program</a><a href="#/jadwal" data-page-link="jadwal">Jadwal</a></div>
       <div class="footer-col" id="footerCabangCol"><h5>Cabang</h5><a href="#cabang" data-cabang-link="taekwondo">Taekwondo</a><a href="#cabang" data-cabang-link="muaythai">Muay Thai</a><a href="#cabang" data-cabang-link="karate">Karate</a><a href="#cabang" data-cabang-link="judo">Judo</a><a href="#cabang" data-cabang-link="tinju">Tinju</a><a href="#cabang" data-cabang-link="wushu">Wushu</a></div>
       <div class="footer-col" id="footerContact"><h5>Hubungi Kami</h5><p>Jl. Melati No. 88<br>Jakarta Selatan</p><p>WhatsApp: 0812-3456-7890<br>Email: info@satriaclub.id</p></div>
     </div>

@@ -418,7 +418,7 @@
       <main class="adm-main">
         <header class="adm-top">
           <div><span class="adm-kicker" id="admKicker">Superadmin</span><h1 id="admTitle">Ringkasan</h1></div>
-          <a href="#beranda" class="adm-preview" id="admPreview">Lihat Website ↗</a>
+          <a href="#/beranda" class="adm-preview" id="admPreview">Lihat Website ↗</a>
         </header>
         <div class="adm-body" id="admBody"></div>
       </main>
@@ -600,7 +600,7 @@
           <h2>Ringkasan</h2>
           <p>Selamat datang, ${esc(CURRENT_USER ? CURRENT_USER.username : "admin")}. ${role === "pelatih" ? "Atur jadwal latihan dari sini." : role === "staff" ? "Proses pendaftar dari sini." : "Kelola konten website dari satu tempat."}</p>
         </div>
-        <a class="btn btn-ghost btn-sm" href="#beranda" id="admDashPreview">Lihat Website ↗</a>
+        <a class="btn btn-ghost btn-sm" href="#/beranda" id="admDashPreview">Lihat Website ↗</a>
       </div>
       ${cards.length ? `<div class="adm-stats">
         ${cards.map((c) => `
