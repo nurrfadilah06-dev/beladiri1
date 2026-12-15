@@ -45,8 +45,12 @@ Semua perubahan disimpan di server (`data/db.json`) dan langsung tampil di websi
 
 | Peran | Bisa |
 |---|---|
-| **Superadmin** | Semua fitur: edit konten, kelola admin, reset data |
-| **Editor** | Edit konten website, upload gambar, ubah akun sendiri |
+| **Superadmin** | Semua fitur: konten, pendaftar, kelola admin, reset data |
+| **Editor** | Edit konten website, upload gambar, kelola pendaftar, ubah akun sendiri |
+| **Staff Pendaftaran** | Lihat/proses pendaftar (status, catatan, CSV), ubah akun sendiri |
+| **Pelatih** | Atur jadwal latihan, ubah akun sendiri |
+
+Hak akses juga ditegakkan di server: pelatih hanya bisa mengubah bagian jadwal, staff pendaftaran hanya bisa mengakses data pendaftar, dan hanya superadmin yang bisa mengelola admin atau reset data.
 
 Gambar yang diunggah disimpan di `data/uploads/` dan otomatis tampil di website (logo, foto cabang, foto pelatih, foto testimoni).
 

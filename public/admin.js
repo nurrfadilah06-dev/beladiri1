@@ -439,8 +439,11 @@
     }
   }
 
-  const roleLabel = (role) => (role === "superadmin" ? "Superadmin" : "Editor");
+  const ROLE_LABELS = { superadmin: "Superadmin", editor: "Editor", staff: "Staff Pendaftaran", pelatih: "Pelatih" };
+  const ROLE_SHORT = { superadmin: "SA", editor: "ED", staff: "SP", pelatih: "PL" };
+  const roleLabel = (role) => ROLE_LABELS[role] || "Editor";
   const isSuperadmin = () => !!(CURRENT_USER && CURRENT_USER.role === "superadmin");
+  const canAccess = (section) => !!(CURRENT_USER && (!section.roles || section.roles.includes(CURRENT_USER.role)));
 
   async function openAdmin() {
     overlay.hidden = false;
@@ -462,7 +465,7 @@
     $("admLogin").hidden = true;
     $("admShell").hidden = false;
     const current = SECTIONS.find((s) => s.id === activeSection);
-    if (current && current.superadminOnly && !isSuperadmin()) activeSection = "ringkasan";
+    if (current && !canAccess(current)) activeSection = "ringkasan";
     renderNav();
     renderSection(activeSection);
   }
@@ -497,25 +500,27 @@
     showLogin();
   });
 
+  const ALL_ROLES = ["superadmin", "editor", "staff", "pelatih"];
+  const CONTENT_ROLES = ["superadmin", "editor"];
   const SECTIONS = [
-    { id: "ringkasan", label: "Ringkasan", icon: "i-star", group: "Umum", render: renderDashboard },
-    { id: "profil", label: "Profil Website", icon: "i-star", group: "Konten", render: renderProfilSection },
-    { id: "cabang", label: "Cabang Bela Diri", icon: "i-fist", group: "Konten", render: () => renderCollection("cabang") },
-    { id: "program", label: "Program Latihan", icon: "i-users", group: "Konten", render: () => renderCollection("program") },
-    { id: "pelatih", label: "Tim Pelatih", icon: "i-award", group: "Konten", render: () => renderCollection("pelatih") },
-    { id: "jadwal", label: "Jadwal Latihan", icon: "i-clock", group: "Konten", render: () => renderCollection("jadwal") },
-    { id: "testimoni", label: "Testimoni", icon: "i-quote", group: "Konten", render: () => renderCollection("testimoni") },
-    { id: "agenda", label: "Agenda & Event", icon: "i-calendar", group: "Konten", render: () => renderCollection("agenda") },
-    { id: "faq", label: "FAQ", icon: "i-chat", group: "Konten", render: () => renderCollection("faq") },
-    { id: "prestasi", label: "Prestasi Klub", icon: "i-award", group: "Konten", render: () => renderCollection("prestasi") },
-    { id: "pendaftar", label: "Pendaftar", icon: "i-users", group: "Operasional", render: renderPendaftarSection },
-    { id: "akun", label: "Akun Saya", icon: "i-check", group: "Sistem", render: renderAkunSection },
-    { id: "admins", label: "Admin & Akses", icon: "i-users", group: "Sistem", render: renderAdminsSection, superadminOnly: true },
-    { id: "data", label: "Data & Backup", icon: "i-arrow", group: "Sistem", render: renderDataSection },
+    { id: "ringkasan", label: "Ringkasan", icon: "i-star", group: "Umum", roles: ALL_ROLES, render: renderDashboard },
+    { id: "profil", label: "Profil Website", icon: "i-star", group: "Konten", roles: CONTENT_ROLES, render: renderProfilSection },
+    { id: "cabang", label: "Cabang Bela Diri", icon: "i-fist", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("cabang") },
+    { id: "program", label: "Program Latihan", icon: "i-users", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("program") },
+    { id: "pelatih", label: "Tim Pelatih", icon: "i-award", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("pelatih") },
+    { id: "jadwal", label: "Jadwal Latihan", icon: "i-clock", group: "Konten", roles: ["superadmin", "editor", "pelatih"], render: () => renderCollection("jadwal") },
+    { id: "testimoni", label: "Testimoni", icon: "i-quote", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("testimoni") },
+    { id: "agenda", label: "Agenda & Event", icon: "i-calendar", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("agenda") },
+    { id: "faq", label: "FAQ", icon: "i-chat", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("faq") },
+    { id: "prestasi", label: "Prestasi Klub", icon: "i-award", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("prestasi") },
+    { id: "pendaftar", label: "Pendaftar", icon: "i-users", group: "Operasional", roles: ["superadmin", "editor", "staff"], render: renderPendaftarSection },
+    { id: "akun", label: "Akun Saya", icon: "i-check", group: "Sistem", roles: ALL_ROLES, render: renderAkunSection },
+    { id: "admins", label: "Admin & Akses", icon: "i-users", group: "Sistem", roles: ["superadmin"], render: renderAdminsSection },
+    { id: "data", label: "Data & Backup", icon: "i-arrow", group: "Sistem", roles: CONTENT_ROLES, render: renderDataSection },
   ];
 
   function renderNav() {
-    const visible = SECTIONS.filter((s) => !s.superadminOnly || isSuperadmin());
+    const visible = SECTIONS.filter(canAccess);
     const groups = [...new Set(visible.map((s) => s.group))];
     $("admNav").innerHTML = groups.map((g) => `
       <div class="adm-nav-group">
@@ -547,7 +552,7 @@
 
   function renderSection(id) {
     const sec = SECTIONS.find((s) => s.id === id) || SECTIONS[0];
-    if (sec.superadminOnly && !isSuperadmin()) return renderSection("ringkasan");
+    if (!canAccess(sec)) return renderSection("ringkasan");
     $("admTitle").textContent = sec.label;
     $("admKicker").textContent = roleLabel(CURRENT_USER ? CURRENT_USER.role : "editor");
     $("admBody").scrollTop = 0;
@@ -556,6 +561,8 @@
 
   /* ---------------- Ringkasan ---------------- */
   function goToSection(id) {
+    const target = SECTIONS.find((s) => s.id === id);
+    if (!target || !canAccess(target)) return;
     activeSection = id;
     renderNav();
     renderSection(id);
@@ -570,33 +577,47 @@
       { label: "Pelatih", value: pelatihList.length, icon: "i-award", target: "pelatih" },
       { label: "Jadwal", value: jadwalList.length, icon: "i-clock", target: "jadwal" },
       { label: "Testimoni", value: testimoniList.length, icon: "i-quote", target: "testimoni" },
-    ];
+    ].filter((c) => { const s = SECTIONS.find((x) => x.id === c.target); return s && canAccess(s); });
+
+    const quick = [
+      { id: "profil", label: "Edit Profil Website", primary: true },
+      { id: "jadwal", label: "Atur Jadwal" },
+      { id: "pendaftar", label: "Lihat Pendaftar" },
+      { id: "cabang", label: "Kelola Cabang" },
+      { id: "data", label: "Backup Data" },
+    ].filter((q) => { const s = SECTIONS.find((x) => x.id === q.id); return s && canAccess(s); });
+
+    const roleNotes = {
+      superadmin: "Sebagai superadmin, kamu punya akses penuh termasuk mengatur akun admin lain.",
+      editor: "Sebagai editor, kamu bisa mengubah konten website dan akunmu sendiri.",
+      staff: "Sebagai staff pendaftaran, kamu bisa memproses data pendaftar di menu Pendaftar.",
+      pelatih: "Sebagai pelatih, kamu bisa mengatur jadwal latihan di menu Jadwal.",
+    };
+    const role = CURRENT_USER ? CURRENT_USER.role : "editor";
+
     $("admBody").innerHTML = `
       <div class="adm-toolbar">
         <div>
           <h2>Ringkasan</h2>
-          <p>Selamat datang, ${esc(CURRENT_USER ? CURRENT_USER.username : "admin")}. Kelola konten website dari satu tempat.</p>
+          <p>Selamat datang, ${esc(CURRENT_USER ? CURRENT_USER.username : "admin")}. ${role === "pelatih" ? "Atur jadwal latihan dari sini." : role === "staff" ? "Proses pendaftar dari sini." : "Kelola konten website dari satu tempat."}</p>
         </div>
         <a class="btn btn-ghost btn-sm" href="#beranda" id="admDashPreview">Lihat Website ↗</a>
       </div>
-      <div class="adm-stats">
+      ${cards.length ? `<div class="adm-stats">
         ${cards.map((c) => `
           <button type="button" class="adm-stat-card" data-goto="${c.target}">
             <span class="adm-stat-icon"><svg><use href="#${c.icon}"></use></svg></span>
             <strong>${c.value}</strong>
             <span>${esc(c.label)}</span>
           </button>`).join("")}
-      </div>
+      </div>` : ""}
       <div class="adm-note" style="margin-top:24px">
         Semua perubahan langsung tampil di website dan tersimpan di server.
-        ${isSuperadmin() ? "Sebagai superadmin, kamu juga bisa mengatur akun admin lain di menu Admin &amp; Akses." : "Sebagai editor, kamu bisa mengubah konten website dan akunmu sendiri."}
+        ${roleNotes[role] || ""}
       </div>
-      <div class="adm-quick">
-        <button type="button" class="btn btn-primary btn-sm" data-goto="profil">Edit Profil Website</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-goto="cabang">Kelola Cabang</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-goto="pendaftar">Lihat Pendaftar</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-goto="data">Backup Data</button>
-      </div>`;
+      ${quick.length ? `<div class="adm-quick">
+        ${quick.map((q) => `<button type="button" class="btn ${q.primary ? "btn-primary" : "btn-ghost"} btn-sm" data-goto="${q.id}">${esc(q.label)}</button>`).join("")}
+      </div>` : ""}`;
     $("admBody").querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => goToSection(b.dataset.goto)));
     const preview = $("admDashPreview");
     if (preview) preview.addEventListener("click", closeAdmin);
@@ -744,7 +765,7 @@
         <div class="adm-list">
           ${list.map((a) => `
             <div class="adm-row">
-              <div class="adm-row-idx">${a.role === "superadmin" ? "SA" : "ED"}</div>
+              <div class="adm-row-idx">${ROLE_SHORT[a.role] || "ED"}</div>
               <div class="adm-row-main">
                 <strong>${esc(a.username)} ${CURRENT_USER && a.id === CURRENT_USER.id ? '<span class="adm-badge">Anda</span>' : ""}</strong>
                 <small>${roleLabel(a.role)}${a.createdAt ? ` · dibuat ${new Date(a.createdAt).toLocaleDateString("id-ID")}` : ""}</small>
@@ -781,7 +802,7 @@
       </div>
       <form class="adm-form" id="admAdminForm" novalidate>
         ${renderField({ key: "username", label: "Username", type: "text" }, admin || { username: "" })}
-        ${renderField({ key: "role", label: "Peran", type: "select", options: [{ value: "editor", label: "Editor (edit konten)" }, { value: "superadmin", label: "Superadmin (akses penuh)" }] }, admin || { role: "editor" })}
+        ${renderField({ key: "role", label: "Peran", type: "select", options: [{ value: "editor", label: "Editor (konten & pendaftar)" }, { value: "staff", label: "Staff Pendaftaran (hanya pendaftar)" }, { value: "pelatih", label: "Pelatih (hanya jadwal)" }, { value: "superadmin", label: "Superadmin (akses penuh)" }] }, admin || { role: "editor" })}
         ${renderField({ key: "password", label: isNew ? "Password" : "Password Baru", type: "password", hint: isNew ? "Minimal 8 karakter." : "Kosongkan jika tidak diganti." }, { password: "" })}
       </form>`;
 

@@ -286,6 +286,79 @@ async function test(name, fn) {
       assert.equal(list.length, 0);
     });
 
+    let staffId = "";
+    let staffCookie = "";
+    let pelatihId = "";
+    let pelatihCookie = "";
+
+    await test("superadmin membuat staff pendaftaran", async () => {
+      const res = await fetch(`${BASE}/api/admins`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie },
+        body: JSON.stringify({ username: "staff1", password: "staffpass123", role: "staff" }),
+      });
+      assert.equal(res.status, 201);
+      staffId = (await res.json()).id;
+      const login = await fetch(`${BASE}/api/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: "staff1", password: "staffpass123" }),
+      });
+      assert.equal(login.status, 200);
+      staffCookie = login.headers.get("set-cookie").split(";")[0];
+    });
+
+    await test("staff boleh akses pendaftar, tidak boleh konten/admin", async () => {
+      const list = await fetch(`${BASE}/api/registrations`, { headers: { cookie: staffCookie } });
+      assert.equal(list.status, 200);
+      const edit = await fetch(`${BASE}/api/content`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", cookie: staffCookie },
+        body: JSON.stringify({ profil: {}, cabang: [] }),
+      });
+      assert.equal(edit.status, 403);
+      const admins = await fetch(`${BASE}/api/admins`, { headers: { cookie: staffCookie } });
+      assert.equal(admins.status, 403);
+    });
+
+    await test("superadmin membuat pelatih", async () => {
+      const res = await fetch(`${BASE}/api/admins`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie },
+        body: JSON.stringify({ username: "pelatih1", password: "pelatihpass123", role: "pelatih" }),
+      });
+      assert.equal(res.status, 201);
+      pelatihId = (await res.json()).id;
+      const login = await fetch(`${BASE}/api/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: "pelatih1", password: "pelatihpass123" }),
+      });
+      assert.equal(login.status, 200);
+      pelatihCookie = login.headers.get("set-cookie").split(";")[0];
+    });
+
+    await test("pelatih boleh ubah jadwal saja", async () => {
+      const content = await (await fetch(`${BASE}/api/content`)).json();
+      const jadwal = [...content.jadwal, { hari: "Minggu", jam: "10.00", cabangId: (content.cabang[0] || {}).id || "uji", lokasi: "Lokasi Uji", level: "Pemula", pelatih: "Pelatih 1" }];
+      const ok = await fetch(`${BASE}/api/content`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", cookie: pelatihCookie },
+        body: JSON.stringify({ ...content, jadwal }),
+      });
+      assert.equal(ok.status, 200);
+
+      const denied = await fetch(`${BASE}/api/content`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", cookie: pelatihCookie },
+        body: JSON.stringify({ ...content, profil: { brandName: "Diubah Pelatih" } }),
+      });
+      assert.equal(denied.status, 403);
+
+      const regs = await fetch(`${BASE}/api/registrations`, { headers: { cookie: pelatihCookie } });
+      assert.equal(regs.status, 403);
+    });
+
     await test("superadmin terakhir tidak bisa diturunkan", async () => {
       const me = await (await fetch(`${BASE}/api/me`, { headers: { cookie } })).json();
       const res = await fetch(`${BASE}/api/admins/${me.id}`, {
@@ -299,6 +372,13 @@ async function test(name, fn) {
     await test("superadmin menghapus editor", async () => {
       const res = await fetch(`${BASE}/api/admins/${editorId}`, { method: "DELETE", headers: { cookie } });
       assert.equal(res.status, 200);
+    });
+
+    await test("superadmin menghapus staff & pelatih", async () => {
+      const staff = await fetch(`${BASE}/api/admins/${staffId}`, { method: "DELETE", headers: { cookie } });
+      assert.equal(staff.status, 200);
+      const pelatih = await fetch(`${BASE}/api/admins/${pelatihId}`, { method: "DELETE", headers: { cookie } });
+      assert.equal(pelatih.status, 200);
     });
 
     await test("reset konten ke seed", async () => {
