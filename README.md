@@ -94,7 +94,7 @@ satria-app/
 
 - Password admin disimpan sebagai hash **scrypt** + salt, bukan teks asli
 - Sesi login memakai cookie **HttpOnly + SameSite=Strict** (berlaku 8 jam)
-- Hak akses dibedakan: **superadmin** vs **editor**
+- Hak akses dibedakan: **superadmin**, **staff pendaftaran**, dan **pelatih**
 - Upload gambar divalidasi tipe & isinya (PNG/JPG/WebP/GIF, maks 3 MB)
 - Ada pembatasan percobaan login (10x per 15 menit per IP)
 - Header keamanan + Content Security Policy aktif

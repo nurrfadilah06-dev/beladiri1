@@ -28,7 +28,7 @@ const MAX_BODY = 6 * 1024 * 1024;                 // 6 MB (JSON)
 const MAX_UPLOAD = 3 * 1024 * 1024;               // 3 MB per gambar
 const LOGIN_WINDOW = 15 * 60 * 1000;
 const LOGIN_MAX = 10;
-const ROLES = ["superadmin", "editor", "staff", "pelatih"];
+const ROLES = ["superadmin", "staff", "pelatih"];
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -71,7 +71,7 @@ function createAdmin(username, password, role) {
   return {
     id: crypto.randomBytes(6).toString("hex"),
     username,
-    role: ROLES.includes(role) ? role : "editor",
+    role: ROLES.includes(role) ? role : "staff",
     salt,
     hash: hashPassword(password, salt).toString("hex"),
     createdAt: new Date().toISOString(),
@@ -98,7 +98,11 @@ function migrateDb(database) {
       changed = true;
     }
     if (!admin.role) {
-      admin.role = index === 0 ? "superadmin" : "editor";
+      admin.role = index === 0 ? "superadmin" : "staff";
+      changed = true;
+    }
+    if (admin.role === "editor") {
+      admin.role = "staff";
       changed = true;
     }
   });
@@ -374,7 +378,7 @@ async function handleApi(req, res, url) {
 
   if (route === "PUT /api/content") {
     if (!sameOrigin(req)) return sendJson(res, 403, { error: "Origin tidak diizinkan." });
-    const auth = requireRole(req, res, ["superadmin", "editor", "pelatih"]);
+    const auth = requireRole(req, res, ["superadmin", "pelatih"]);
     if (!auth) return;
     const body = await readJson(req);
     const content = normalizeContent(body);
@@ -428,7 +432,7 @@ async function handleApi(req, res, url) {
   }
 
   if (route === "GET /api/registrations") {
-    const auth = requireRole(req, res, ["superadmin", "editor", "staff"]);
+    const auth = requireRole(req, res, ["superadmin", "staff"]);
     if (!auth) return;
     return sendJson(res, 200, db.registrations);
   }
@@ -436,7 +440,7 @@ async function handleApi(req, res, url) {
   const regMatch = url.pathname.match(/^\/api\/registrations\/([a-f0-9]{16})$/);
   if (regMatch && (req.method === "PATCH" || req.method === "DELETE")) {
     if (!sameOrigin(req)) return sendJson(res, 403, { error: "Origin tidak diizinkan." });
-    const auth = requireRole(req, res, ["superadmin", "editor", "staff"]);
+    const auth = requireRole(req, res, ["superadmin", "staff"]);
     if (!auth) return;
     const reg = db.registrations.find((r) => r.id === regMatch[1]);
     if (!reg) return sendJson(res, 404, { error: "Pendaftar tidak ditemukan." });
@@ -497,7 +501,7 @@ async function handleApi(req, res, url) {
     if (!body) return sendJson(res, 400, { error: "Data tidak valid." });
     const username = String(body.username || "").trim();
     const password = String(body.password || "");
-    const role = ROLES.includes(body.role) ? body.role : "editor";
+    const role = ROLES.includes(body.role) ? body.role : "staff";
     if (username.length < 3) return sendJson(res, 400, { error: "Username minimal 3 karakter." });
     if (db.admins.some((a) => a.username === username)) {
       return sendJson(res, 409, { error: "Username sudah dipakai." });
@@ -559,7 +563,7 @@ async function handleApi(req, res, url) {
   /* ---------- Upload gambar ---------- */
   if (route === "POST /api/uploads") {
     if (!sameOrigin(req)) return sendJson(res, 403, { error: "Origin tidak diizinkan." });
-    const auth = requireRole(req, res, ["superadmin", "editor"]);
+    const auth = requireRole(req, res, ["superadmin"]);
     if (!auth) return;
     const body = await readJson(req);
     if (!body) return sendJson(res, 400, { error: "Data tidak valid." });

@@ -154,7 +154,6 @@ body.adm-open{overflow:hidden}
 .adm-user-info strong{font-size:.8rem;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adm-role{display:inline-flex;align-self:flex-start;font-size:.58rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:20px;border:1px solid var(--border);color:var(--grey-400)}
 .adm-role.superadmin{color:#ffb3ba;border-color:rgba(225,29,46,.45);background:rgba(225,29,46,.12)}
-.adm-role.editor{color:#9fd0ff;border-color:rgba(80,160,255,.35);background:rgba(80,160,255,.1)}
 .adm-role.staff{color:#5eead4;border-color:rgba(94,234,212,.35);background:rgba(94,234,212,.1)}
 .adm-role.pelatih{color:#f0b429;border-color:rgba(240,180,41,.4);background:rgba(240,180,41,.1)}
 .adm-badge{display:inline-block;font-size:.56rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--red-bright);border:1px solid var(--border-red);background:rgba(225,29,46,.12);border-radius:20px;padding:1px 6px;vertical-align:2px}

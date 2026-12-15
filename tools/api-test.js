@@ -156,9 +156,6 @@ async function test(name, fn) {
       assert.equal(res.status, 200);
     });
 
-    let editorId = "";
-    let editorCookie = "";
-
     await test("daftar admin (superadmin)", async () => {
       const res = await fetch(`${BASE}/api/admins`, { headers: { cookie } });
       assert.equal(res.status, 200);
@@ -168,52 +165,11 @@ async function test(name, fn) {
       assert.equal(list[0].hash, undefined);
     });
 
-    await test("superadmin membuat editor", async () => {
-      const res = await fetch(`${BASE}/api/admins`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", cookie },
-        body: JSON.stringify({ username: "editor1", password: "editorpass123", role: "editor" }),
-      });
-      assert.equal(res.status, 201);
-      const admin = await res.json();
-      editorId = admin.id;
-      assert.equal(admin.role, "editor");
-    });
-
-    await test("editor login", async () => {
-      const res = await fetch(`${BASE}/api/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: "editor1", password: "editorpass123" }),
-      });
-      assert.equal(res.status, 200);
-      editorCookie = res.headers.get("set-cookie").split(";")[0];
-    });
-
-    await test("editor tidak boleh kelola admin", async () => {
-      const res = await fetch(`${BASE}/api/admins`, { headers: { cookie: editorCookie } });
-      assert.equal(res.status, 403);
-    });
-
-    await test("editor tidak boleh reset konten", async () => {
-      const res = await fetch(`${BASE}/api/content/reset`, { method: "POST", headers: { cookie: editorCookie } });
-      assert.equal(res.status, 403);
-    });
-
-    await test("editor boleh mengedit konten", async () => {
-      const res = await fetch(`${BASE}/api/content`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", cookie: editorCookie },
-        body: JSON.stringify({ profil: { brandName: "Diedit Editor" }, cabang: [] }),
-      });
-      assert.equal(res.status, 200);
-    });
-
     await test("upload gambar dan sajikan", async () => {
       const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
       const res = await fetch(`${BASE}/api/uploads`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", cookie: editorCookie },
+        headers: { "Content-Type": "application/json", cookie },
         body: JSON.stringify({ mime: "image/png", data: png }),
       });
       assert.equal(res.status, 201);
@@ -226,7 +182,7 @@ async function test(name, fn) {
     await test("upload menolak file bukan gambar", async () => {
       const res = await fetch(`${BASE}/api/uploads`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", cookie: editorCookie },
+        headers: { "Content-Type": "application/json", cookie },
         body: JSON.stringify({ mime: "image/png", data: Buffer.from("bukan gambar").toString("base64") }),
       });
       assert.equal(res.status, 400);
@@ -364,14 +320,9 @@ async function test(name, fn) {
       const res = await fetch(`${BASE}/api/admins/${me.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", cookie },
-        body: JSON.stringify({ username: me.username, role: "editor" }),
+        body: JSON.stringify({ username: me.username, role: "staff" }),
       });
       assert.equal(res.status, 400);
-    });
-
-    await test("superadmin menghapus editor", async () => {
-      const res = await fetch(`${BASE}/api/admins/${editorId}`, { method: "DELETE", headers: { cookie } });
-      assert.equal(res.status, 200);
     });
 
     await test("superadmin menghapus staff & pelatih", async () => {

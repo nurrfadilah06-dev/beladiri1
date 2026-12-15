@@ -439,9 +439,9 @@
     }
   }
 
-  const ROLE_LABELS = { superadmin: "Superadmin", editor: "Editor", staff: "Staff Pendaftaran", pelatih: "Pelatih" };
-  const ROLE_SHORT = { superadmin: "SA", editor: "ED", staff: "SP", pelatih: "PL" };
-  const roleLabel = (role) => ROLE_LABELS[role] || "Editor";
+  const ROLE_LABELS = { superadmin: "Superadmin", staff: "Staff Pendaftaran", pelatih: "Pelatih" };
+  const ROLE_SHORT = { superadmin: "SA", staff: "SP", pelatih: "PL" };
+  const roleLabel = (role) => ROLE_LABELS[role] || "Staff";
   const isSuperadmin = () => !!(CURRENT_USER && CURRENT_USER.role === "superadmin");
   const canAccess = (section) => !!(CURRENT_USER && (!section.roles || section.roles.includes(CURRENT_USER.role)));
 
@@ -500,20 +500,20 @@
     showLogin();
   });
 
-  const ALL_ROLES = ["superadmin", "editor", "staff", "pelatih"];
-  const CONTENT_ROLES = ["superadmin", "editor"];
+  const ALL_ROLES = ["superadmin", "staff", "pelatih"];
+  const CONTENT_ROLES = ["superadmin"];
   const SECTIONS = [
     { id: "ringkasan", label: "Ringkasan", icon: "i-star", group: "Umum", roles: ALL_ROLES, render: renderDashboard },
     { id: "profil", label: "Profil Website", icon: "i-star", group: "Konten", roles: CONTENT_ROLES, render: renderProfilSection },
     { id: "cabang", label: "Cabang Bela Diri", icon: "i-fist", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("cabang") },
     { id: "program", label: "Program Latihan", icon: "i-users", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("program") },
     { id: "pelatih", label: "Tim Pelatih", icon: "i-award", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("pelatih") },
-    { id: "jadwal", label: "Jadwal Latihan", icon: "i-clock", group: "Konten", roles: ["superadmin", "editor", "pelatih"], render: () => renderCollection("jadwal") },
+    { id: "jadwal", label: "Jadwal Latihan", icon: "i-clock", group: "Konten", roles: ["superadmin", "pelatih"], render: () => renderCollection("jadwal") },
     { id: "testimoni", label: "Testimoni", icon: "i-quote", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("testimoni") },
     { id: "agenda", label: "Agenda & Event", icon: "i-calendar", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("agenda") },
     { id: "faq", label: "FAQ", icon: "i-chat", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("faq") },
     { id: "prestasi", label: "Prestasi Klub", icon: "i-award", group: "Konten", roles: CONTENT_ROLES, render: () => renderCollection("prestasi") },
-    { id: "pendaftar", label: "Pendaftar", icon: "i-users", group: "Operasional", roles: ["superadmin", "editor", "staff"], render: renderPendaftarSection },
+    { id: "pendaftar", label: "Pendaftar", icon: "i-users", group: "Operasional", roles: ["superadmin", "staff"], render: renderPendaftarSection },
     { id: "akun", label: "Akun Saya", icon: "i-check", group: "Sistem", roles: ALL_ROLES, render: renderAkunSection },
     { id: "admins", label: "Admin & Akses", icon: "i-users", group: "Sistem", roles: ["superadmin"], render: renderAdminsSection },
     { id: "data", label: "Data & Backup", icon: "i-arrow", group: "Sistem", roles: CONTENT_ROLES, render: renderDataSection },
@@ -554,7 +554,7 @@
     const sec = SECTIONS.find((s) => s.id === id) || SECTIONS[0];
     if (!canAccess(sec)) return renderSection("ringkasan");
     $("admTitle").textContent = sec.label;
-    $("admKicker").textContent = roleLabel(CURRENT_USER ? CURRENT_USER.role : "editor");
+    $("admKicker").textContent = roleLabel(CURRENT_USER ? CURRENT_USER.role : "staff");
     $("admBody").scrollTop = 0;
     sec.render();
   }
@@ -589,11 +589,10 @@
 
     const roleNotes = {
       superadmin: "Sebagai superadmin, kamu punya akses penuh termasuk mengatur akun admin lain.",
-      editor: "Sebagai editor, kamu bisa mengubah konten website dan akunmu sendiri.",
       staff: "Sebagai staff pendaftaran, kamu bisa memproses data pendaftar di menu Pendaftar.",
       pelatih: "Sebagai pelatih, kamu bisa mengatur jadwal latihan di menu Jadwal.",
     };
-    const role = CURRENT_USER ? CURRENT_USER.role : "editor";
+    const role = CURRENT_USER ? CURRENT_USER.role : "staff";
 
     $("admBody").innerHTML = `
       <div class="adm-toolbar">
@@ -765,7 +764,7 @@
         <div class="adm-list">
           ${list.map((a) => `
             <div class="adm-row">
-              <div class="adm-row-idx">${ROLE_SHORT[a.role] || "ED"}</div>
+              <div class="adm-row-idx">${ROLE_SHORT[a.role] || "SP"}</div>
               <div class="adm-row-main">
                 <strong>${esc(a.username)} ${CURRENT_USER && a.id === CURRENT_USER.id ? '<span class="adm-badge">Anda</span>' : ""}</strong>
                 <small>${roleLabel(a.role)}${a.createdAt ? ` · dibuat ${new Date(a.createdAt).toLocaleDateString("id-ID")}` : ""}</small>
@@ -802,7 +801,7 @@
       </div>
       <form class="adm-form" id="admAdminForm" novalidate>
         ${renderField({ key: "username", label: "Username", type: "text" }, admin || { username: "" })}
-        ${renderField({ key: "role", label: "Peran", type: "select", options: [{ value: "editor", label: "Editor (konten & pendaftar)" }, { value: "staff", label: "Staff Pendaftaran (hanya pendaftar)" }, { value: "pelatih", label: "Pelatih (hanya jadwal)" }, { value: "superadmin", label: "Superadmin (akses penuh)" }] }, admin || { role: "editor" })}
+        ${renderField({ key: "role", label: "Peran", type: "select", options: [{ value: "staff", label: "Staff Pendaftaran (hanya pendaftar)" }, { value: "pelatih", label: "Pelatih (hanya jadwal)" }, { value: "superadmin", label: "Superadmin (akses penuh)" }] }, admin || { role: "staff" })}
         ${renderField({ key: "password", label: isNew ? "Password" : "Password Baru", type: "password", hint: isNew ? "Minimal 8 karakter." : "Kosongkan jika tidak diganti." }, { password: "" })}
       </form>`;
 
@@ -1144,7 +1143,7 @@
         <div><h2>Akun Superadmin</h2><p>Ubah username dan password login panel admin.</p></div>
         <button type="button" class="btn btn-primary btn-sm" id="admAkunSave">Simpan Akun</button>
       </div>
-      <div class="adm-note">Login sebagai <strong>${esc(CURRENT_USER ? CURRENT_USER.username : "")}</strong> · peran <strong>${roleLabel(CURRENT_USER ? CURRENT_USER.role : "editor")}</strong>. Sesi login berlaku 8 jam.</div>
+      <div class="adm-note">Login sebagai <strong>${esc(CURRENT_USER ? CURRENT_USER.username : "")}</strong> · peran <strong>${roleLabel(CURRENT_USER ? CURRENT_USER.role : "staff")}</strong>. Sesi login berlaku 8 jam.</div>
       <form class="adm-form" id="admAkunForm" novalidate>
         ${renderField({ key: "username", label: "Username", type: "text" }, { username: CURRENT_USER || "" })}
         ${renderField({ key: "currentPassword", label: "Password Saat Ini", type: "password", hint: "Wajib diisi untuk konfirmasi." }, { currentPassword: "" })}
